@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>English Level 5 | Digital Final Exam | Prof. Víctor Carrillo</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root{--tec:#003399;--tec2:#0055cc;}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:#f0f4ff;padding-bottom:80px;}
+  .grad{background:linear-gradient(135deg,#003399 0%,#0055cc 60%,#0077ee 100%);}
+  .card{background:#fff;border-radius:.75rem;box-shadow:0 2px 12px rgba(0,51,153,.1);border:1px solid #dce6ff;}
+  .ref-box{background:#eef2ff;border-left:4px solid #003399;border-radius:.4rem;padding:1rem 1.2rem;}
+  .module-tag{display:inline-block;color:#fff;padding:.2rem .7rem;border-radius:.3rem;font-weight:700;font-size:.85rem;}
+
+  /* Inputs */
+  .blank-input{display:inline-block;border:none;border-bottom:2px solid #003399;background:transparent;padding:.15rem .4rem;min-width:120px;font-size:.9rem;text-align:center;outline:none;transition:border-color .2s;}
+  .blank-input:focus{border-bottom-color:#0077ee;background:#f0f6ff;}
+  .blank-input.correct{border-bottom-color:#16a34a;background:#ecfdf5;color:#15803d;font-weight:600;}
+  .blank-input.wrong{border-bottom-color:#dc2626;background:#fef2f2;color:#b91c1c;}
+  .blank-input.locked{pointer-events:none;opacity:.85;}
+
+  .q-select{border:2px solid #cbd5e1;border-radius:.4rem;padding:.25rem .5rem;font-size:.88rem;background:#fff;cursor:pointer;transition:border-color .2s;}
+  .q-select:focus{border-color:#003399;outline:none;}
+  .q-select.correct{border-color:#16a34a;background:#ecfdf5;color:#15803d;}
+  .q-select.wrong{border-color:#dc2626;background:#fef2f2;color:#b91c1c;}
+  .q-select.locked{pointer-events:none;}
+
+  /* Feedback */
+  .q-feedback{display:none;font-size:.78rem;margin-top:.3rem;padding:.3rem .6rem;border-radius:.3rem;}
+  .q-feedback.show{display:block;}
+  .q-feedback.ok{background:#ecfdf5;color:#15803d;border-left:3px solid #16a34a;}
+  .q-feedback.bad{background:#fef2f2;color:#b91c1c;border-left:3px solid #dc2626;}
+
+  /* T/F/NG */
+  .tf-btn{padding:.3rem .75rem;border-radius:.4rem;border:2px solid #cbd5e1;background:#fff;cursor:pointer;font-size:.8rem;font-weight:700;transition:all .15s;}
+  .tf-btn:hover{border-color:#003399;}
+  .tf-btn.sel-T{background:#003399;color:#fff;border-color:#003399;}
+  .tf-btn.sel-F{background:#dc2626;color:#fff;border-color:#dc2626;}
+  .tf-btn.sel-N{background:#6b7280;color:#fff;border-color:#6b7280;}
+  .tf-btn.locked{pointer-events:none;}
+  .tf-row{padding:.65rem .8rem;border-radius:.4rem;background:#f8f9ff;margin-bottom:.4rem;}
+
+  /* Check buttons */
+  .btn-check{background:#003399;color:#fff;border:none;padding:.3rem .85rem;border-radius:.35rem;cursor:pointer;font-size:.78rem;font-weight:700;transition:background .15s;white-space:nowrap;}
+  .btn-check:hover{background:#0055cc;}
+  .btn-check.done{background:#6b7280;cursor:default;}
+
+  /* Score bar */
+  #score-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;background:#003399;color:#fff;padding:.6rem 1rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;box-shadow:0 -3px 12px rgba(0,0,0,.2);}
+  .score-pill{background:rgba(255,255,255,.15);border-radius:9999px;padding:.2rem .8rem;font-size:.85rem;font-weight:600;}
+  .score-pill span{font-weight:800;}
+  #pct-display{font-size:1.2rem;font-weight:800;}
+  #submit-btn{background:#fff;color:#003399;border:none;padding:.4rem 1.2rem;border-radius:9999px;font-weight:800;cursor:pointer;font-size:.9rem;transition:all .2s;}
+  #submit-btn:hover{background:#e8eeff;transform:scale(1.04);}
+
+  /* Progress bar */
+  #prog-bar-fill{height:4px;background:#60a5fa;width:0%;transition:width .4s;border-radius:2px;}
+
+  /* Modal */
+  #modal{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,40,.6);backdrop-filter:blur(4px);overflow-y:auto;}
+  #modal-box{background:#fff;border-radius:1.2rem;max-width:520px;margin:3rem auto;padding:2.5rem;text-align:center;box-shadow:0 20px 60px rgba(0,0,80,.2);}
+  .grade-circle{width:130px;height:130px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;margin:0 auto 1.5rem;border:6px solid;}
+  .breakdown-row{display:flex;justify-content:space-between;padding:.4rem .6rem;border-radius:.4rem;font-size:.88rem;}
+  .breakdown-row:nth-child(even){background:#f5f7ff;}
+
+  /* Vocab cards */
+  .vocab-card{background:#fff;border:1px solid #dce6ff;border-radius:.5rem;padding:.75rem;text-align:center;transition:all .2s;}
+  .vocab-card:hover{background:#eef2ff;border-color:#003399;}
+
+  /* Reading passage */
+  .passage{background:#fffbeb;border-left:4px solid #f59e0b;border-radius:.5rem;padding:1.2rem 1.4rem;line-height:1.9;font-size:.95rem;}
+
+  /* Matrix table */
+  .mx th{background:#003399;color:#fff;padding:.55rem 1rem;text-align:left;font-size:.88rem;}
+  .mx td{padding:.55rem 1rem;border-bottom:1px solid #e5eaf5;font-size:.88rem;}
+  .mx tr:last-child td{border-bottom:none;}
+  .mx tr:nth-child(even) td{background:#f5f7ff;}
+
+  nav a{color:#cce0ff;font-size:.82rem;transition:color .2s;}
+  nav a:hover{color:#fff;}
+  @media(max-width:640px){.timeline-grid{grid-template-columns:1fr 1fr!important;}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="grad text-white py-10 px-6 shadow-xl">
+  <div class="max-w-5xl mx-auto text-center">
+    <div class="flex justify-center gap-3 mb-3 flex-wrap">
+      <span class="text-xs font-semibold bg-white/20 rounded-full px-3 py-1">Centro de Idiomas</span>
+      <span class="text-xs font-semibold bg-white/20 rounded-full px-3 py-1">Tecnológico de Monterrey – Campus Juárez</span>
+    </div>
+    <h1 class="text-3xl md:text-4xl font-bold mb-1">English Level 5</h1>
+    <h2 class="text-xl font-light opacity-90 mb-3">Final Exam — Digital Study Guide</h2>
+    <div class="inline-block bg-white text-blue-800 px-5 py-2 rounded-full font-semibold shadow">Teacher: Víctor Carrillo</div>
+    <p class="mt-4 text-sm opacity-80 italic">"Trust the patterns, and give it your best!" 💪</p>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav class="grad sticky top-0 z-50 shadow py-2 px-4">
+  <div class="max-w-5xl mx-auto flex gap-4 flex-wrap justify-center">
+    <a href="#m1">M1 Future</a><a href="#m2">M2 Quantifiers</a>
+    <a href="#m3">M3 Comparisons</a><a href="#m4">M4 Objects</a>
+    <a href="#secB">Vocabulary</a><a href="#secC">Reading</a>
+  </div>
+</nav>
+<div id="prog-bar-fill"></div>
+
+<main class="max-w-5xl mx-auto p-4 md:p-6 space-y-14">
+
+<!-- ═══ SECTION A ═══ -->
+<div class="bg-blue-800 text-white px-4 py-2 rounded-lg font-bold text-base mt-4">📘 SECTION A: Grammar Mastery</div>
+
+<!-- MODULE 1 -->
+<section id="m1" class="space-y-5">
+  <div class="flex items-center gap-3 border-b-2 border-blue-600 pb-2">
+    <span class="module-tag bg-blue-700">M1</span>
+    <h2 class="text-xl font-bold text-blue-900">Future Forms — The Certainty Timeline</h2>
+  </div>
+  <div class="ref-box">
+    <p class="font-bold text-blue-900 mb-3">The Certainty Timeline</p>
+    <div class="timeline-grid grid gap-3" style="grid-template-columns:repeat(4,1fr)">
+      <div class="bg-blue-50 border-t-4 border-blue-300 rounded-lg p-3 text-center">
+        <div class="text-xl mb-1">📅</div>
+        <p class="font-bold text-blue-800 text-sm">Present Simple</p>
+        <p class="text-xs text-gray-500 mt-1">Official schedule / timetable</p>
+        <p class="text-xs italic text-blue-600 mt-2">"The flight <b>leaves</b> at 8 AM."</p>
+        <div class="mt-2 text-xs bg-blue-200 text-blue-900 rounded px-1 py-0.5 font-bold">CERTAIN</div>
+      </div>
+      <div class="bg-blue-100 border-t-4 border-blue-400 rounded-lg p-3 text-center">
+        <div class="text-xl mb-1">📌</div>
+        <p class="font-bold text-blue-800 text-sm">Present Continuous</p>
+        <p class="text-xs text-gray-500 mt-1">Fixed arrangement (time+place)</p>
+        <p class="text-xs italic text-blue-600 mt-2">"We <b>are meeting</b> at noon."</p>
+        <div class="mt-2 text-xs bg-blue-300 text-blue-900 rounded px-1 py-0.5 font-bold">ARRANGED</div>
+      </div>
+      <div class="bg-blue-200 border-t-4 border-blue-500 rounded-lg p-3 text-center">
+        <div class="text-xl mb-1">🔍</div>
+        <p class="font-bold text-blue-800 text-sm">Going To</p>
+        <p class="text-xs text-gray-500 mt-1">Prior plan / evidence-based</p>
+        <p class="text-xs italic text-blue-600 mt-2">"It <b>is going to</b> rain!"</p>
+        <div class="mt-2 text-xs bg-blue-500 text-white rounded px-1 py-0.5 font-bold">PLANNED</div>
+      </div>
+      <div class="bg-blue-300 border-t-4 border-blue-700 rounded-lg p-3 text-center">
+        <div class="text-xl mb-1">💭</div>
+        <p class="font-bold text-blue-800 text-sm">Will</p>
+        <p class="text-xs text-gray-500 mt-1">Instant decision / opinion</p>
+        <p class="text-xs italic text-blue-700 mt-2">"I think I <b>will try</b>…"</p>
+        <div class="mt-2 text-xs bg-blue-700 text-white rounded px-1 py-0.5 font-bold">SPONTANEOUS</div>
+      </div>
+    </div>
+  </div>
+  <div class="card p-5">
+    <h4 class="font-bold text-blue-900 mb-1">Exercise 1A — Circle the Correct Future Form</h4>
+    <p class="text-xs text-gray-400 italic mb-4">Choose the correct option, then click Check.</p>
+    <div id="ex1a"></div>
+  </div>
+  <div class="card p-5">
+    <h4 class="font-bold text-blue-900 mb-1">Exercise 1B — Fill in the Blank</h4>
+    <p class="text-xs text-gray-400 italic mb-4">Type the correct future form of the verb given. Then click Check.</p>
+    <div id="ex1b"></div>
+  </div>
+</section>
+
+<!-- MODULE 2 -->
+<section id="m2" class="space-y-5">
+  <div class="flex items-center gap-3 border-b-2 border-indigo-600 pb-2">
+    <span class="module-tag bg-indigo-700">M2</span>
+    <h2 class="text-xl font-bold text-indigo-900">Quantifiers &amp; Determiners</h2>
+  </div>
+  <div class="ref-box" style="border-color:#4338ca;background:#eef0ff">
+    <p class="font-bold text-indigo-900 mb-3">The Quantifier Matrix</p>
+    <div class="overflow-x-auto rounded-lg shadow-sm">
+      <table class="mx w-full">
+        <thead><tr><th>Noun Type</th><th>Quantifiers</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td class="font-semibold text-green-700">✅ Countable Only</td><td><em>a few, several, too many, both / both of</em></td><td class="text-gray-500 italic">a few minutes</td></tr>
+          <tr><td class="font-semibold text-red-600">🔴 Uncountable Only</td><td><em>a little, too much</em></td><td class="text-gray-500 italic">too much coffee</td></tr>
+          <tr><td class="font-semibold text-blue-700">🔵 Both Types</td><td><em>most / most of, not enough</em></td><td class="text-gray-500 italic">most of the team</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card p-5">
+    <h4 class="font-bold text-indigo-900 mb-1">Exercise 2A — Choose the Correct Quantifier</h4>
+    <p class="text-xs text-gray-400 italic mb-4">Select the correct word.</p>
+    <div id="ex2a"></div>
+  </div>
+  <div class="card p-5">
+    <h4 class="font-bold text-indigo-900 mb-1">Exercise 2B — Fill in the Blanks</h4>
+    <p class="text-xs text-gray-400 italic mb-1">Word Bank: <strong>most of • a few • too much • both • several • not enough</strong></p>
+    <p class="text-xs text-gray-400 italic mb-4">Type the correct quantifier in each blank.</p>
+    <div id="ex2b"></div>
+  </div>
+</section>
+
+<!-- MODULE 3 -->
+<section id="m3" class="space-y-5">
+  <div class="flex items-center gap-3 border-b-2 border-purple-600 pb-2">
+    <span class="module-tag bg-purple-700">M3</span>
+    <h2 class="text-xl font-bold text-purple-900">Comparisons &amp; -ED / -ING Adjectives</h2>
+  </div>
+  <div class="ref-box" style="border-color:#7c3aed;background:#f5f0ff">
+    <p class="font-bold text-purple-900 mb-3">Structures &amp; Rules</p>
+    <div class="grid md:grid-cols-3 gap-3 text-sm mb-3">
+      <div class="bg-white rounded-lg p-3 border border-purple-100"><p class="font-bold text-purple-700">Equality</p><p class="font-mono text-blue-800 text-xs">as + adj + as</p><p class="italic text-gray-400 text-xs mt-1">"as exciting as New York"</p></div>
+      <div class="bg-white rounded-lg p-3 border border-purple-100"><p class="font-bold text-purple-700">Inequality</p><p class="font-mono text-blue-800 text-xs">not as + adj + as</p><p class="italic text-gray-400 text-xs mt-1">"not as good as the original"</p></div>
+      <div class="bg-white rounded-lg p-3 border border-purple-100"><p class="font-bold text-purple-700">Superlative</p><p class="font-mono text-blue-800 text-xs">the + -est / the most</p><p class="italic text-gray-400 text-xs mt-1">"the most relaxing"</p></div>
+    </div>
+    <div class="bg-yellow-50 border border-yellow-300 rounded-lg p-3 text-sm">
+      <p class="font-bold text-yellow-800 mb-2">⚠️ -ING vs -ED</p>
+      <div class="grid grid-cols-2 gap-3 text-xs">
+        <div class="bg-white rounded p-2 border border-yellow-200"><p class="font-bold text-orange-600">-ING = CAUSE</p><p>The film is excit<b>ING</b> (it causes excitement)</p></div>
+        <div class="bg-white rounded p-2 border border-yellow-200"><p class="font-bold text-green-600">-ED = EFFECT</p><p>I feel excit<b>ED</b> (I experience the feeling)</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="card p-5">
+    <h4 class="font-bold text-purple-900 mb-1">Exercise 3A — Choose the Correct Form</h4>
+    <p class="text-xs text-gray-400 italic mb-4">Select the correct option.</p>
+    <div id="ex3a"></div>
+  </div>
+</section>
+
+<!-- MODULE 4 -->
+<section id="m4" class="space-y-5">
+  <div class="flex items-center gap-3 border-b-2 border-orange-600 pb-2">
+    <span class="module-tag bg-orange-600">M4</span>
+    <h2 class="text-xl font-bold text-orange-900">Direct &amp; Indirect Objects</h2>
+  </div>
+  <div class="ref-box" style="border-color:#ea580c;background:#fff7ed">
+    <p class="font-bold text-orange-900 mb-3">The Object Transference Rule</p>
+    <div class="grid md:grid-cols-2 gap-4 text-sm">
+      <div class="bg-white border-2 border-dashed border-orange-300 rounded-lg p-4">
+        <p class="font-bold text-orange-700 mb-2">Path A — No Preposition</p>
+        <div class="flex flex-wrap items-center gap-1 text-xs">
+          <span class="bg-gray-100 rounded px-2 py-1">Subject</span><span class="text-gray-400">+</span>
+          <span class="bg-gray-100 rounded px-2 py-1">Verb</span><span class="text-gray-400">+</span>
+          <span class="bg-blue-200 rounded px-2 py-1 font-bold">IO</span><span class="text-gray-400">+</span>
+          <span class="bg-green-200 rounded px-2 py-1 font-bold">DO</span>
+        </div>
+        <p class="italic text-gray-500 text-xs mt-2">"She gave <b>me</b> <b>a gift</b>."</p>
+      </div>
+      <div class="bg-white border-2 border-dashed border-blue-300 rounded-lg p-4">
+        <p class="font-bold text-blue-700 mb-2">Path B — With Preposition</p>
+        <div class="flex flex-wrap items-center gap-1 text-xs">
+          <span class="bg-gray-100 rounded px-2 py-1">Subject</span><span class="text-gray-400">+</span>
+          <span class="bg-gray-100 rounded px-2 py-1">Verb</span><span class="text-gray-400">+</span>
+          <span class="bg-green-200 rounded px-2 py-1 font-bold">DO</span><span class="text-gray-400">+</span>
+          <span class="bg-red-200 rounded px-2 py-1 font-bold">to/for</span><span class="text-gray-400">+</span>
+          <span class="bg-blue-200 rounded px-2 py-1 font-bold">IO</span>
+        </div>
+        <p class="italic text-gray-500 text-xs mt-2">"She gave <b>a gift</b> <b>to me</b>."</p>
+      </div>
+    </div>
+  </div>
+  <div class="card p-5">
+    <h4 class="font-bold text-orange-900 mb-1">Exercise 4A — Fill in the Blanks</h4>
+    <p class="text-xs text-gray-400 italic mb-4">Choose the correct option for direct/indirect object order.</p>
+    <div id="ex4a"></div>
+  </div>
+</section>
+
+<!-- ═══ SECTION B ═══ -->
+<div id="secB" class="bg-green-700 text-white px-4 py-2 rounded-lg font-bold text-base">📗 SECTION B: Vocabulary &amp; Lexical Focus</div>
+
+<section class="space-y-5">
+  <div class="flex items-center gap-3 border-b-2 border-green-600 pb-2">
+    <span class="module-tag bg-green-700">VOCAB</span>
+    <h2 class="text-xl font-bold text-green-900">Phrasal Verbs Reference</h2>
+  </div>
+  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+    <div class="vocab-card"><p class="font-bold text-blue-800 text-sm">figure out</p><p class="text-xs text-gray-500">Understand / Solve</p></div>
+    <div class="vocab-card"><p class="font-bold text-blue-800 text-sm">throw away</p><p class="text-xs text-gray-500">Discard</p></div>
+    <div class="vocab-card"><p class="font-bold text-blue-800 text-sm">hurry up</p><p class="text-xs text-gray-500">Move faster</p></div>
+    <div class="vocab-card"><p class="font-bold text-blue-800 text-sm">put off</p><p class="text-xs text-gray-500">Postpone</p></div>
+    <div class="vocab-card"><p class="font-bold text-blue-800 text-sm">settle down</p><p class="text-xs text-gray-500">Stay in one place</p></div>
+    <div class="vocab-card"><p class="font-bold text-blue-800 text-sm">catch up</p><p class="text-xs text-gray-500">Get updated</p></div>
+    <div class="vocab-card"><p class="font-bold text-blue-800 text-sm">end up</p><p class="text-xs text-gray-500">Final result</p></div>
+    <div class="vocab-card"><p class="font-bold text-blue-800 text-sm">bring up</p><p class="text-xs text-gray-500">Mention a topic</p></div>
+    <div class="vocab-card"><p class="font-bold text-blue-800 text-sm">hand in</p><p class="text-xs text-gray-500">Submit work</p></div>
+  </div>
+
+  <div class="card p-5">
+    <h4 class="font-bold text-green-900 mb-1">Exercise 5 — Phrasal Verbs in Context</h4>
+    <p class="text-xs text-gray-400 italic mb-1">Word Bank: <strong>figure out • throw away • hurry up • put off • settle down • catch up • end up • bring up • hand in</strong></p>
+    <p class="text-xs text-gray-400 italic mb-4">Type the correct phrasal verb in each blank.</p>
+    <div id="ex5"></div>
+  </div>
+
+  <div class="card p-5">
+    <h4 class="font-bold text-green-900 mb-2">Exercise 6 — Match the Professional Vocabulary</h4>
+    <p class="text-xs text-gray-400 italic mb-4">Match each person (A–E) to their correct description number (1–5).</p>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead><tr class="bg-green-700 text-white"><th class="py-2 px-3 text-left">Person</th><th class="py-2 px-3 text-left">Match #</th><th class="py-2 px-3 text-left">Description</th></tr></thead>
+        <tbody id="ex6-tbody"></tbody>
+      </table>
+    </div>
+    <div class="mt-3 text-xs text-gray-500 font-medium">Descriptions: 1=Explorer 2=Artist 3=Editor 4=Politician 5=Photographer</div>
+  </div>
+
+  <div class="card p-5">
+    <h4 class="font-bold text-green-900 mb-1">Exercise 7 — Collocations: Complete the Phrase</h4>
+    <p class="text-xs text-gray-400 italic mb-4">Choose the correct word to complete each collocation.</p>
+    <div id="ex7"></div>
+  </div>
+</section>
+
+<!-- ═══ SECTION C ═══ -->
+<div id="secC" class="bg-amber-700 text-white px-4 py-2 rounded-lg font-bold text-base">📖 SECTION C: Reading Comprehension</div>
+
+<section class="space-y-5">
+  <div class="card p-6">
+    <h3 class="font-bold text-amber-800 text-lg mb-3">✈️ A Change of Plans — Read carefully before answering.</h3>
+    <div class="passage">
+      <p class="mb-3">Sarah is a travel blogger who has worked for an online magazine for three years. Her editor, Mr. Campos, has <strong>too many</strong> articles to review each week, and <strong>not enough</strong> time to give feedback to all his writers. <strong>Most of</strong> the journalists at the magazine write about food or fashion, but Sarah is different — she focuses on adventure travel.</p>
+      <p class="mb-3">Last month, Sarah <strong>was going to visit</strong> the mountains of Chihuahua for a story on ecotourism, but she had to <strong>put off</strong> the trip because of bad weather. She is now <strong>meeting</strong> a local photographer named Diego at the airport next Friday. Their flight <strong>leaves</strong> at 7:00 AM, so they have to <strong>hurry up</strong> and prepare all their equipment in advance.</p>
+      <p class="mb-3">Sarah feels that travelling to remote places is <strong>not as comfortable as</strong> staying in a city hotel, but the experiences are far more exciting. She believes the best stories come from the most challenging journeys. Diego, who is <strong>a few</strong> years older than Sarah, agrees completely. He has <strong>several</strong> professional cameras and <strong>a little</strong> extra space in his backpack for emergency supplies.</p>
+      <p>The editor <strong>will publish</strong> both of their articles next month. He has already made reservations for their return flight, and both of them are looking forward to the trip. Sarah will write a 1,000-word article, and Diego will provide the photographs.</p>
+    </div>
+  </div>
+  <div class="card p-5">
+    <h4 class="font-bold text-amber-800 mb-1">Exercise 8A — True, False, or Not Given</h4>
+    <p class="text-xs text-gray-400 italic mb-4">Click TRUE, FALSE, or NOT GIVEN based on the passage above.</p>
+    <div id="ex8a"></div>
+  </div>
+</section>
+
+<!-- Submit button at bottom -->
+<div class="text-center py-6">
+  <button onclick="submitExam()" class="bg-blue-800 hover:bg-blue-900 text-white font-bold py-3 px-10 rounded-full text-lg shadow-xl transition-all hover:scale-105">
+    Submit Exam &amp; See Results
+  </button>
+</div>
+
+</main>
+
+<footer class="grad text-white text-center py-8 mt-4">
+  <p class="font-semibold">"Trust the patterns, and give it your best!"</p>
+  <p class="text-sm opacity-60 mt-1">© 2026 Centro de Idiomas | Tecnológico de Monterrey – Campus Juárez | Teacher: Víctor Carrillo</p>
+</footer>
+
+<!-- FIXED SCORE BAR -->
+<div id="score-bar">
+  <div class="flex gap-3 flex-wrap items-center">
+    <div class="score-pill">Answered: <span id="sb-answered">0</span>/<span id="sb-total">0</span></div>
+    <div class="score-pill">Correct: <span id="sb-correct">0</span></div>
+    <div id="pct-display"><span id="sb-pct">0</span>%</div>
+  </div>
+  <button id="submit-btn" onclick="submitExam()">Submit Exam</button>
+</div>
+
+<!-- RESULTS MODAL -->
+<div id="modal">
+  <div id="modal-box">
+    <h2 class="text-2xl font-bold text-blue-900 mb-4">Exam Results</h2>
+    <div class="grade-circle" id="grade-circle">
+      <span class="text-4xl font-black" id="result-pct">—</span>
+      <span class="text-sm font-bold" id="result-grade">—</span>
+    </div>
+    <p class="text-lg font-bold mb-1" id="result-score-text">—</p>
+    <p class="text-sm text-gray-500 mb-4" id="result-msg">—</p>
+    <div class="text-left mb-5" id="breakdown"></div>
+    <button onclick="document.getElementById('modal').style.display='none'" class="btn-check px-6 py-2 text-sm rounded-full">Review My Answers</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════════════
+
+const EX1A = [
+  {id:'1a0', q:'1. Look at those dark clouds — it [B] any moment now.', opts:['will rain','is going to rain'], ans:1, hint:'Dark clouds = evidence → is going to rain'},
+  {id:'1a1', q:"2. I haven't decided yet, but I think I [B] the new restaurant tonight.", opts:['will try','am trying'], ans:0, hint:"'I think' = opinion → will try"},
+  {id:'1a2', q:"3. We [B] the project director at the café at noon — it's all arranged.", opts:['are meeting','will meet'], ans:0, hint:"'All arranged' = fixed plan → are meeting"},
+  {id:'1a3', q:'4. Our flight [B] at 8:00 AM tomorrow according to the schedule.', opts:['leaves','is going to leave'], ans:0, hint:"'According to schedule' = timetable → leaves"},
+  {id:'1a4', q:"5. Don't worry — I [B] those heavy bags for you. It's my pleasure!", opts:['will carry','am carrying'], ans:0, hint:'Instant/spontaneous decision → will carry'},
+  {id:'1a5', q:'6. She [B] her report to the board next Monday — she booked the room.', opts:['is presenting','will present'], ans:0, hint:"'Booked the room' = fixed arrangement → is presenting"},
+];
+
+const EX1B = [
+  {id:'1b0a', sentence:'1a. I can\'t [B] my business trip any longer;', placeholder:'verb (postpone/delay)…', answers:['postpone','delay','put off'], hint:'postpone / delay / put off'},
+  {id:'1b0b', sentence:'1b. …my reservations are paid and my flight [B] (depart) at 8:00 AM.', placeholder:'depart → ?', answers:['departs'], hint:'departs (Present Simple – schedule)'},
+  {id:'1b1',  sentence:"2. The line at security is so long! We [B] (miss) the flight if we don't hurry up.", placeholder:'miss → ?', answers:['are going to miss','going to miss'], hint:'are going to miss (evidence-based prediction)'},
+  {id:'1b2',  sentence:"3. A: 'There's no milk left.' B: 'Don't worry, I [B] (go) to the store right now.'", placeholder:'go → ?', answers:["will go","'ll go"], hint:"will go (instant decision)"},
+  {id:'1b3',  sentence:'4. She [B] (perform) at the Jazz Festival on Saturday — she bought her tickets last week.', placeholder:'perform → ?', answers:['is performing','will be performing'], hint:'is performing (prior fixed arrangement)'},
+];
+
+const EX2A = [
+  {id:'2a0', q:'1. There is [B] information to process in one sitting.', opts:['too much','too many'], ans:0, hint:"'Information' is uncountable → too much"},
+  {id:'2a1', q:'2. We only have [B] minutes before the presentation starts.', opts:['a few','a little'], ans:0, hint:"'Minutes' is countable → a few"},
+  {id:'2a2', q:"3. She drank [B] coffee this morning and now she can't sleep.", opts:['too many','too much'], ans:1, hint:"'Coffee' is uncountable → too much"},
+  {id:'2a3', q:'4. [B] the employees agreed to the changes — only two people objected.', opts:['Most of','Most'], ans:0, hint:"Specific group ('the employees') → Most of"},
+  {id:'2a4', q:'5. I speak [B] languages fluently: English and Spanish.', opts:['both','both of'], ans:0, hint:"No determiner before 'languages' → both"},
+  {id:'2a5', q:"6. We don't have [B] time to review all the chapters tonight.", opts:['enough','not enough'], ans:0, hint:"'Don't have' + enough = insufficient"},
+];
+
+const EX2B = [
+  {id:'2b0', sentence:'1. [B] the writers at the magazine had to cut their word counts.', placeholder:'quantifier…', answers:['most of'], hint:'Most of (specific group with "the")'},
+  {id:'2b1a', sentence:"2a. I'm exhausted — there's [B] work to do…", placeholder:'work is uncountable…', answers:['too much'], hint:'too much (work = uncountable)'},
+  {id:'2b1b', sentence:'2b. …and [B] hours in the day.', placeholder:'hours are countable…', answers:['not enough'], hint:'not enough (insufficient hours)'},
+  {id:'2b2', sentence:'3. [B] the reports and the presentation are due tomorrow morning.', placeholder:'two things…', answers:['both'], hint:'Both (exactly two things)'},
+  {id:'2b3', sentence:'4. We found [B] errors in the draft, so it will need to be revised.', placeholder:'more than two…', answers:['several','a few'], hint:'several or a few (countable, more than two)'},
+  {id:'2b4', sentence:'5. She only had [B] water left in her bottle after the long hike.', placeholder:'water is uncountable…', answers:['a little'], hint:'a little (uncountable, small amount)'},
+];
+
+const EX3A = [
+  {id:'3a0', q:'1. This documentary is not [B] the one we saw last week.', opts:['as interesting as','as interesting than'], ans:0, hint:"Inequality: not as…as (never 'than' with as…as)"},
+  {id:'3a1', q:'2. I always feel very [B] after a long walk in the park.', opts:['relaxing','relaxed'], ans:1, hint:'The person experiences the feeling → -ED (relaxed)'},
+  {id:'3a2', q:'3. The new software is [B] tool I have ever used.', opts:['the most confusing','the most confused'], ans:0, hint:'Software causes confusion → -ING; superlative context'},
+  {id:'3a3', q:'4. That was [B] exciting game of the entire season!', opts:['the more','the most'], ans:1, hint:'Superlative (more than two) → the most'},
+  {id:'3a4', q:'5. The portrait is not [B] the landscape at the museum.', opts:['as famous as','as famous than'], ans:0, hint:"Inequality: not as…as (never 'than')"},
+  {id:'3a5', q:"6. Don't say 'I am boring' unless you want people to feel [B]!", opts:['boring','bored'], ans:1, hint:'People experience the feeling → -ED (bored)'},
+];
+
+const EX4A = [
+  {id:'4a0', q:'1. The explorer handed [B] the compass.', opts:['me','to me'], ans:0, hint:'Path A (no preposition): Verb + IO + DO → me'},
+  {id:'4a1', q:'2. She sent a message [B] the editor.', opts:['to','for'], ans:0, hint:"'Send' uses 'to' for recipient"},
+  {id:'4a2', q:'3. Can you give [B] the memory card?', opts:['to the photographer','the photographer'], ans:1, hint:'Path A: Verb + IO + DO → the photographer (no preposition)'},
+  {id:'4a3', q:'4. He offered [B] a promotion.', opts:['to both journalists','both journalists'], ans:1, hint:'Path A: Verb + IO + DO → both journalists'},
+];
+
+const EX5 = [
+  {id:'5_0', sentence:'1. I need to [B] this map before we leave — I have no idea where we are.', placeholder:'phrasal verb…', answers:['figure out'], hint:'figure out (understand/solve)'},
+  {id:'5_1', sentence:'2. Please don\'t [B] those documents; they are important for the audit.', placeholder:'phrasal verb…', answers:['throw away'], hint:'throw away (discard)'},
+  {id:'5_2', sentence:'3. We need to [B] or we will miss the train to the airport.', placeholder:'phrasal verb…', answers:['hurry up'], hint:'hurry up (move faster)'},
+  {id:'5_3', sentence:'4. They decided to [B] the launch until the product was fully tested.', placeholder:'phrasal verb…', answers:['put off'], hint:'put off (postpone)'},
+  {id:'5_4', sentence:'5. After years of travelling, she finally decided to [B] in a small coastal town.', placeholder:'phrasal verb…', answers:['settle down'], hint:'settle down (stay permanently)'},
+  {id:'5_5', sentence:"6. If we don't plan ahead, we'll [B] lost in the middle of the project.", placeholder:'phrasal verb…', answers:['end up'], hint:'end up (final result)'},
+  {id:'5_6', sentence:"7. Let's meet for coffee and [B]; I haven't seen you in months!", placeholder:'phrasal verb…', answers:['catch up'], hint:'catch up (get updated)'},
+  {id:'5_7', sentence:'8. He wanted to [B] a new idea at the meeting, but he was too nervous.', placeholder:'phrasal verb…', answers:['bring up'], hint:'bring up (mention a topic)'},
+];
+
+const EX6 = [
+  {id:'6_0', letter:'A', person:'Editor',       num:'3', desc:'Someone who checks and corrects written work.'},
+  {id:'6_1', letter:'B', person:'Photographer', num:'5', desc:'Someone who captures moments with a camera professionally.'},
+  {id:'6_2', letter:'C', person:'Explorer',     num:'1', desc:'Someone who travels to discover unknown places.'},
+  {id:'6_3', letter:'D', person:'Artist',       num:'2', desc:'Someone who creates paintings or sculptures.'},
+  {id:'6_4', letter:'E', person:'Politician',   num:'4', desc:'Someone who works in government and makes decisions.'},
+];
+
+const EX7 = [
+  {id:'7_0', q:'1. make an [B] to understand the new policy', opts:['effort','attempt','try'], ans:0, hint:'make an effort (fixed collocation)'},
+  {id:'7_1', q:'2. there is a growing [B] remote work options', opts:['demand for','request for','need'], ans:0, hint:'demand for (collocation with growing)'},
+  {id:'7_2', q:"3. the article doesn't make [B] without the introduction", opts:['sense','meaning','reason'], ans:0, hint:'make sense (fixed collocation)'},
+  {id:'7_3', q:'4. she has [B] the restricted files', opts:['access to','entrance to','permission'], ans:0, hint:'have access to (fixed collocation)'},
+  {id:'7_4', q:'5. he made a [B] the ongoing project in his speech', opts:['reference to','mention'], ans:0, hint:'make a reference to (fixed collocation)'},
+  {id:'7_5', q:'6. the manager makes [B] to arrive on time every day', opts:['an effort','a decision','a deal'], ans:0, hint:'make an effort (habitual action)'},
+];
+
+const EX8A = [
+  {id:'8a0', stmt:'1. Sarah has been working for the magazine for more than two years.', ans:'TRUE',      hint:"Text says 'three years' → more than two → TRUE"},
+  {id:'8a1', stmt:"2. Most of the journalists at Sarah's magazine write about adventure travel.", ans:'FALSE',     hint:"Text says most write about food or fashion → FALSE"},
+  {id:'8a2', stmt:'3. Sarah had to put off her trip because of a budget problem.', ans:'FALSE',     hint:"Text says 'because of bad weather' → FALSE"},
+  {id:'8a3', stmt:'4. Diego is a professional photographer who will join Sarah on the trip.', ans:'TRUE',      hint:'Text confirms Diego is a local photographer meeting Sarah → TRUE'},
+  {id:'8a4', stmt:'5. Their flight is scheduled to depart at 7:00 AM.', ans:'TRUE',      hint:"'Their flight leaves at 7:00 AM' → TRUE"},
+  {id:'8a5', stmt:'6. Sarah thinks that remote travel is more comfortable than staying at a city hotel.', ans:'FALSE',     hint:'Text says it is NOT as comfortable → FALSE'},
+  {id:'8a6', stmt:'7. Diego has worked with several international magazines before this trip.', ans:'NOT GIVEN', hint:'The text does not mention previous magazines → NOT GIVEN'},
+  {id:'8a7', stmt:'8. The editor has already made reservations for their return flight.', ans:'TRUE',      hint:"'He has already made reservations for their return flight' → TRUE"},
+];
+
+// ══════════════════════════════════════════════════════
+//  SCORE ENGINE
+// ══════════════════════════════════════════════════════
+
+const STATE = {};  // id → {answered:bool, correct:bool}
+
+function reg(id) { STATE[id] = {answered:false, correct:false}; }
+
+function score() {
+  const vals = Object.values(STATE);
+  const answered = vals.filter(v=>v.answered).length;
+  const correct  = vals.filter(v=>v.correct).length;
+  const total    = vals.length;
+  return {answered, correct, total, pct: total ? Math.round(correct/total*100) : 0};
+}
+
+function updateBar() {
+  const s = score();
+  document.getElementById('sb-answered').textContent = s.answered;
+  document.getElementById('sb-total').textContent    = s.total;
+  document.getElementById('sb-correct').textContent  = s.correct;
+  document.getElementById('sb-pct').textContent      = s.pct;
+  document.getElementById('prog-bar-fill').style.width = (s.answered/s.total*100)+'%';
+  const pctEl = document.getElementById('pct-display');
+  pctEl.style.color = s.pct >= 70 ? '#86efac' : s.pct >= 50 ? '#fde68a' : '#fca5a5';
+}
+
+function markQ(id, correct) {
+  STATE[id] = {answered:true, correct};
+  updateBar();
+}
+
+function normalize(str) {
+  return str.trim().toLowerCase().replace(/['']/g,"'").replace(/\s+/,' ');
+}
+
+function matchText(input, accepted) {
+  const n = normalize(input);
+  return accepted.some(a => normalize(a) === n);
+}
+
+// ══════════════════════════════════════════════════════
+//  BUILDERS
+// ══════════════════════════════════════════════════════
+
+function accentFor(id) {
+  if(id.startsWith('1')) return '#003399';
+  if(id.startsWith('2')) return '#4338ca';
+  if(id.startsWith('3')) return '#7c3aed';
+  if(id.startsWith('4')) return '#ea580c';
+  return '#16a34a';
+}
+
+// --- Select exercise (inline [B] replaced with <select>) ---
+function buildSelect(containerId, data) {
+  const wrap = document.getElementById(containerId);
+  data.forEach(item => {
+    reg(item.id);
+    const color = accentFor(item.id);
+    const optsHtml = item.opts.map((o,j)=>`<option value="${j}">${o}</option>`).join('');
+    const qHtml = item.q.replace('[B]',`<select class="q-select" id="sel-${item.id}"><option value="">— choose —</option>${optsHtml}</select>`);
+    const div = document.createElement('div');
+    div.className = 'mb-4';
+    div.innerHTML = `
+      <div class="flex items-start gap-2 flex-wrap">
+        <span class="text-sm leading-8 flex-1">${qHtml}</span>
+        <button class="btn-check" id="btn-${item.id}" onclick="checkSelect('${item.id}',${item.ans},'${color}')">Check</button>
+      </div>
+      <div class="q-feedback" id="fb-${item.id}"></div>`;
+    wrap.appendChild(div);
+  });
+}
+
+function checkSelect(id, correct, color) {
+  const sel = document.getElementById('sel-'+id);
+  const fb  = document.getElementById('fb-'+id);
+  const btn = document.getElementById('btn-'+id);
+  if(sel.value === '') { showToast('Please select an answer first!'); return; }
+  const isOk = parseInt(sel.value) === correct;
+  sel.className = 'q-select locked ' + (isOk?'correct':'wrong');
+  fb.textContent = isOk ? '✅ Correct!' : '❌ ' + getHint(id);
+  fb.className = 'q-feedback show ' + (isOk?'ok':'bad');
+  btn.textContent = isOk ? '✓' : '✗';
+  btn.className = 'btn-check done';
+  btn.style.background = isOk ? '#16a34a' : '#dc2626';
+  markQ(id, isOk);
+}
+
+// --- Text input exercise (inline [B] replaced with <input>) ---
+function buildText(containerId, data) {
+  const wrap = document.getElementById(containerId);
+  data.forEach(item => {
+    reg(item.id);
+    const color = accentFor(item.id);
+    const qHtml = item.sentence.replace('[B]',`<input type="text" class="blank-input" id="inp-${item.id}" placeholder="${item.placeholder}" autocomplete="off" spellcheck="false">`);
+    const div = document.createElement('div');
+    div.className = 'mb-4';
+    div.innerHTML = `
+      <div class="flex items-start gap-2 flex-wrap">
+        <span class="text-sm leading-9 flex-1">${qHtml}</span>
+        <button class="btn-check" id="btn-${item.id}" onclick="checkText('${item.id}')">Check</button>
+      </div>
+      <div class="q-feedback" id="fb-${item.id}"></div>`;
+    wrap.appendChild(div);
+    // also allow Enter key
+    setTimeout(()=>{
+      const inp = document.getElementById('inp-'+item.id);
+      if(inp) inp.addEventListener('keydown', e=>{ if(e.key==='Enter') checkText(item.id); });
+    },0);
+  });
+}
+
+function checkText(id) {
+  const allData = [...EX1B,...EX2B,...EX5];
+  const item = allData.find(d=>d.id===id);
+  const inp = document.getElementById('inp-'+id);
+  const fb  = document.getElementById('fb-'+id);
+  const btn = document.getElementById('btn-'+id);
+  if(!inp.value.trim()) { showToast('Please type an answer first!'); return; }
+  const isOk = matchText(inp.value, item.answers);
+  inp.className = 'blank-input locked ' + (isOk?'correct':'wrong');
+  fb.textContent = isOk ? '✅ Correct!' : '❌ Answer: ' + item.hint;
+  fb.className = 'q-feedback show ' + (isOk?'ok':'bad');
+  btn.textContent = isOk ? '✓' : '✗';
+  btn.className = 'btn-check done';
+  btn.style.background = isOk ? '#16a34a' : '#dc2626';
+  markQ(id, isOk);
+}
+
+// --- Exercise 6 Matching ---
+function buildEx6() {
+  const tbody = document.getElementById('ex6-tbody');
+  EX6.forEach((item,i) => {
+    reg(item.id);
+    const optsHtml = [1,2,3,4,5].map(n=>`<option value="${n}">${n}</option>`).join('');
+    const tr = document.createElement('tr');
+    tr.className = i%2===0?'bg-white':'bg-green-50';
+    tr.innerHTML = `
+      <td class="py-2 px-3 font-bold text-green-700">${item.letter}. ${item.person}</td>
+      <td class="py-2 px-3">
+        <div class="flex items-center gap-2">
+          <select class="q-select" id="sel-${item.id}"><option value="">—</option>${optsHtml}</select>
+          <button class="btn-check" id="btn-${item.id}" onclick="checkMatch('${item.id}','${item.num}')">Check</button>
+        </div>
+        <div class="q-feedback" id="fb-${item.id}"></div>
+      </td>
+      <td class="py-2 px-3 text-xs text-gray-600">${item.desc}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function checkMatch(id, correct) {
+  const sel = document.getElementById('sel-'+id);
+  const fb  = document.getElementById('fb-'+id);
+  const btn = document.getElementById('btn-'+id);
+  if(!sel.value) { showToast('Please select a number!'); return; }
+  const isOk = sel.value === correct;
+  sel.className = 'q-select locked '+(isOk?'correct':'wrong');
+  fb.textContent = isOk ? '✅ Correct!' : '❌ Answer: '+correct;
+  fb.className = 'q-feedback show '+(isOk?'ok':'bad');
+  btn.textContent = isOk?'✓':'✗';
+  btn.className = 'btn-check done';
+  btn.style.background = isOk?'#16a34a':'#dc2626';
+  markQ(id, isOk);
+}
+
+// --- T/F/NG Exercise 8A ---
+const TF_SEL = {};
+function buildTFNG() {
+  const wrap = document.getElementById('ex8a');
+  EX8A.forEach(item => {
+    reg(item.id);
+    TF_SEL[item.id] = null;
+    const div = document.createElement('div');
+    div.className = 'tf-row mb-2';
+    div.innerHTML = `
+      <div class="flex items-start gap-3 flex-wrap mb-1">
+        <span class="text-sm flex-1">${item.stmt}</span>
+        <div class="flex gap-1 flex-shrink-0">
+          <button class="tf-btn" id="tf-${item.id}-T" onclick="pickTF('${item.id}','TRUE')">TRUE</button>
+          <button class="tf-btn" id="tf-${item.id}-F" onclick="pickTF('${item.id}','FALSE')">FALSE</button>
+          <button class="tf-btn" id="tf-${item.id}-N" onclick="pickTF('${item.id}','NOT GIVEN')">NOT GIVEN</button>
+          <button class="btn-check" id="btn-${item.id}" onclick="checkTF('${item.id}','${item.ans.replace(/ /g,'_')}')">Check</button>
+        </div>
+      </div>
+      <div class="q-feedback" id="fb-${item.id}"></div>`;
+    wrap.appendChild(div);
+  });
+}
+
+function pickTF(id, val) {
+  TF_SEL[id] = val;
+  const map = {'TRUE':'T','FALSE':'F','NOT GIVEN':'N'};
+  const cls  = {'TRUE':'sel-T','FALSE':'sel-F','NOT GIVEN':'sel-N'};
+  ['T','F','N'].forEach(k => document.getElementById(`tf-${id}-${k}`).className = 'tf-btn');
+  document.getElementById(`tf-${id}-${map[val]}`).classList.add(cls[val]);
+}
+
+function checkTF(id, ansEncoded) {
+  const ans = ansEncoded.replace(/_/g,' ');
+  const sel = TF_SEL[id];
+  const fb  = document.getElementById('fb-'+id);
+  const btn = document.getElementById('btn-'+id);
+  if(!sel) { showToast('Please select TRUE, FALSE, or NOT GIVEN!'); return; }
+  const isOk = sel === ans;
+  ['T','F','N'].forEach(k => document.getElementById(`tf-${id}-${k}`).classList.add('locked'));
+  fb.textContent = isOk ? '✅ Correct!' : '❌ Answer: '+ans+' — '+getHintTF(id);
+  fb.className = 'q-feedback show '+(isOk?'ok':'bad');
+  btn.textContent = isOk?'✓':'✗';
+  btn.className = 'btn-check done';
+  btn.style.background = isOk?'#16a34a':'#dc2626';
+  markQ(id, isOk);
+}
+
+function getHint(id) {
+  const all = [...EX1A,...EX2A,...EX3A,...EX4A,...EX7,...EX6];
+  return (all.find(d=>d.id===id)||{hint:''}).hint;
+}
+function getHintTF(id) {
+  return (EX8A.find(d=>d.id===id)||{hint:''}).hint;
+}
+
+// ══════════════════════════════════════════════════════
+//  SUBMIT & RESULTS
+// ══════════════════════════════════════════════════════
+
+function submitExam() {
+  // Auto-check any unanswered selects / text inputs / TF
+  [...EX1A,...EX2A,...EX3A,...EX4A,...EX7].forEach(item => {
+    if(!STATE[item.id].answered) {
+      const sel = document.getElementById('sel-'+item.id);
+      if(sel && sel.value !== '') checkSelect(item.id, item.ans, accentFor(item.id));
+      else if(sel && sel.value === '') markQ(item.id, false);
+    }
+  });
+  [...EX1B,...EX2B,...EX5].forEach(item => {
+    if(!STATE[item.id].answered) {
+      const inp = document.getElementById('inp-'+item.id);
+      if(inp && inp.value.trim()) checkText(item.id);
+      else markQ(item.id, false);
+    }
+  });
+  EX6.forEach(item => {
+    if(!STATE[item.id].answered) {
+      const sel = document.getElementById('sel-'+item.id);
+      if(sel && sel.value) checkMatch(item.id, item.num);
+      else markQ(item.id, false);
+    }
+  });
+  EX8A.forEach(item => {
+    if(!STATE[item.id].answered) {
+      if(TF_SEL[item.id]) checkTF(item.id, item.ans.replace(/ /g,'_'));
+      else markQ(item.id, false);
+    }
+  });
+
+  const s = score();
+  showModal(s);
+}
+
+function sectionScore(ids) {
+  const relevant = ids.map(id=>STATE[id]).filter(Boolean);
+  return {c: relevant.filter(v=>v.correct).length, t: relevant.length};
+}
+
+function showModal(s) {
+  const pct = s.pct;
+  let grade, color, border, msg;
+  if(pct>=90){grade='A';color='#15803d';border='#16a34a';msg='Outstanding! You\'ve mastered the patterns!';}
+  else if(pct>=80){grade='B';color='#1d4ed8';border='#3b82f6';msg='Great work! Keep reviewing the tricky spots.';}
+  else if(pct>=70){grade='C';color='#b45309';border='#f59e0b';msg='Good effort! You passed — focus on any errors.';}
+  else if(pct>=60){grade='D';color='#c2410c';border='#f97316';msg='Keep going — review the study guide carefully!';}
+  else{grade='F';color='#dc2626';border='#ef4444';msg='Don\'t give up! Review each module and try again.';}
+
+  document.getElementById('result-pct').textContent   = pct+'%';
+  document.getElementById('result-grade').textContent = 'Grade: '+grade;
+  document.getElementById('result-score-text').textContent = s.correct+' / '+s.total+' correct';
+  document.getElementById('result-msg').textContent   = msg;
+  const gc = document.getElementById('grade-circle');
+  gc.style.borderColor = border;
+  gc.style.color       = color;
+
+  // Section breakdown
+  const secA_ids = [...EX1A,...EX1B,...EX2A,...EX2B,...EX3A,...EX4A].map(d=>d.id);
+  const secB_ids = [...EX5,...EX6,...EX7].map(d=>d.id);
+  const secC_ids = EX8A.map(d=>d.id);
+  const sA = sectionScore(secA_ids);
+  const sB = sectionScore(secB_ids);
+  const sC = sectionScore(secC_ids);
+  document.getElementById('breakdown').innerHTML = `
+    <p class="font-bold text-gray-700 mb-2 text-sm">Section Breakdown</p>
+    <div class="breakdown-row"><span>📘 Section A — Grammar</span><span class="font-bold">${sA.c}/${sA.t} (${Math.round(sA.c/sA.t*100)}%)</span></div>
+    <div class="breakdown-row"><span>📗 Section B — Vocabulary</span><span class="font-bold">${sB.c}/${sB.t} (${Math.round(sB.c/sB.t*100)}%)</span></div>
+    <div class="breakdown-row"><span>📖 Section C — Reading</span><span class="font-bold">${sC.c}/${sC.t} (${Math.round(sC.c/sC.t*100)}%)</span></div>
+    <div class="breakdown-row font-bold text-blue-900 bg-blue-50"><span>TOTAL</span><span>${s.correct}/${s.total} — ${pct}%</span></div>`;
+
+  document.getElementById('modal').style.display = 'block';
+}
+
+// ── Toast ──
+function showToast(msg) {
+  let t = document.getElementById('toast');
+  if(!t){ t=document.createElement('div'); t.id='toast';
+    t.style.cssText='position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#1e3a8a;color:#fff;padding:.5rem 1.2rem;border-radius:9999px;font-size:.82rem;font-weight:600;z-index:300;box-shadow:0 4px 12px rgba(0,0,0,.3);transition:opacity .4s;';
+    document.body.appendChild(t); }
+  t.textContent=msg; t.style.opacity='1';
+  clearTimeout(t._timer);
+  t._timer=setTimeout(()=>t.style.opacity='0',2200);
+}
+
+// ══════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════
+buildSelect('ex1a', EX1A);
+buildText('ex1b',   EX1B);
+buildSelect('ex2a', EX2A);
+buildText('ex2b',   EX2B);
+buildSelect('ex3a', EX3A);
+buildSelect('ex4a', EX4A);
+buildText('ex5',    EX5);
+buildEx6();
+buildSelect('ex7',  EX7);
+buildTFNG();
+updateBar();
+</script>
+</body>
+</html>
